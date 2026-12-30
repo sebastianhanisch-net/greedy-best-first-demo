@@ -112,7 +112,7 @@ def grid_instance(side=C.DEFAULT_SIDE, obstacle_pct=C.DEFAULT_OBSTACLE, seed=C.D
 # Eine kleine, von Hand entworfene Falle: vom Start aus liegt ein Köder-Knoten SEHR nah am Ziel (kleines h(n)),
 # aber nur über einen langen Umweg-Korridor erreichbar, der ERST ganz am Ende beim Ziel ankommt; der tatsächlich
 # kürzeste Weg führt stattdessen über einen zweiten Knotenpfad, dessen Knoten größeres h(n) haben, obwohl er
-# insgesamt kürzer ist. Greedy Best-First Search (h(n) allein, kein Backtracking) verpflichtet sich auf den Köder
+# insgesamt kürzer ist. Greedy Best-First Search (h(n) allein, keine Wiedereröffnung) verpflichtet sich auf den Köder
 # und expandiert den GESAMTEN Korridor, bevor es überhaupt den kürzeren Pfad anschaut - und da der Korridor selbst
 # beim Ziel ankommt, bricht die Suche dort ab, OHNE je den kürzeren Pfad zu betrachten.
 TRAP_NODES = {

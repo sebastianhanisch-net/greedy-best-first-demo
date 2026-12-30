@@ -4,11 +4,12 @@
 
 Erstes Stück (Wurzel) einer neuen **Heuristische-Baumsuche-Linie** der "Konzepte"-Reihe für die Website "Sebastian Hanisch – Operations Research und Machine Learning" - eine dritte, eigenständige Such-Säule des Portfolios neben der exakten Baumsuche ([branch-bound-demo](../branch-bound-demo)-Familie: vollständig, schrankenbasiertes Pruning) und der lokalen Verbesserung vollständiger Lösungen ([hill-climbing-demo](../hill-climbing-demo)-Familie, Metaheuristiken: vollständige Lösungen werden gestört/rekombiniert): **systematische konstruktive Suche** - Teillösungen werden Schritt für Schritt aufgebaut, informiert durch eine Heuristik, Vollständigkeit bewusst gegen Geschwindigkeit getauscht.
 
-**Einordnung in die Linie:** **Greedy Best-First Search (GBFS)** expandiert in jedem Schritt den einen Knoten, der laut geradliniger Entfernung zum Ziel **h(n)** am vielversprechendsten aussieht - der bislang aufgelaufene Pfadwert **g(n)** fließt NICHT in die Wahl ein, und ein einmal expandierter Knoten wird nie wieder aufgegriffen (kein Backtracking). Vergleichsgröße: **Uniform-Cost-Search** (Dijkstra, Priorität = g(n)) als exakte Referenz - derselbe Suchkern (`_search`), nur eine andere Prioritätsformel, legt die Grundlage für das spätere A*-Stück (Priorität = g(n)+h(n)).
+**Einordnung in die Linie:** **Greedy Best-First Search (GBFS)** expandiert in jedem Schritt den einen Knoten, der laut geradliniger Entfernung zum Ziel **h(n)** am vielversprechendsten aussieht - der bislang aufgelaufene Pfadwert **g(n)** fließt NICHT in die Wahl ein, und ein einmal expandierter Knoten wird nie wieder aufgegriffen (keine Wiedereröffnung). Vergleichsgröße: **Uniform-Cost-Search** (Dijkstra, Priorität = g(n)) als exakte Referenz - derselbe Suchkern (`_search`), nur eine andere Prioritätsformel, legt die Grundlage für das spätere A*-Stück (Priorität = g(n)+h(n)).
 
 ```
 Greedy Best-First Search (Wurzel: expandiert IMMER den einen vielversprechendsten Knoten allein nach h(n),
-     kein Backtracking - ein einziger irreführender Heuristikwert führt in eine Sackgasse ohne Weg zurück)
+     keine Wiedereröffnung - ein irreführender Heuristikwert kann die Suche in einen Umweg lenken,
+     dessen Kosten sie nicht mehr korrigiert)
                                                                                             [DIESES STÜCK]
  ├─ Beam Search → {Diverse Beam Search, Monobeam}                                          [gebaut]
  ├─ A* → Iterative Deepening A* (IDA*)                                                      [gebaut]
@@ -16,12 +17,12 @@ Greedy Best-First Search (Wurzel: expandiert IMMER den einen vielversprechendste
 Beam Search + A* → Beam Stack Search (Konvergenzpunkt)                                      [gebaut]
 ```
 
-Ergebnis in Kürze: **GBFS ist klar effizienter** - im Mittel nur ein Fünftel so viele Knoten-Expansionen wie die optimale Referenz (Effizienzverhältnis 4.99x beim Standardfall, bis 8.5x bei größeren Rastern, Rastergröße 22) - und in über 400 getesteten Instanzen NIE weniger effizient. Aber **die Vorab-Vermutung "mehr Hindernisse = größere Optimalitätslücke" ist FALSCH** - gemessen ist es genau umgekehrt: die Lücke ist am GRÖSSTEN auf offenem Feld (22.1 % im Mittel bei 0 % Hindernissen) und sinkt mit mehr Hindernissen (4.1 % bei 40 %) - weniger Routen-Alternativen lassen GBFS schlicht weniger Gelegenheit, sich für die falsche Abzweigung zu entscheiden.
+Ergebnis in Kürze: **GBFS ist klar effizienter** - im Mittel nur ein Fünftel so viele Knoten-Expansionen wie die optimale Referenz (Effizienzverhältnis 4.99x beim Standardfall, bis 8.5x bei größeren Rastern, Rastergröße 22) - und in über 400 getesteten Instanzen NIE weniger effizient. Aber **die Vorab-Vermutung "mehr Hindernisse = größere Optimalitätslücke" ist FALSCH** - gemessen ist es genau umgekehrt: die Lücke ist am GRÖSSTEN auf offenem Feld (22.1 % im Mittel über 5 feste Instanzen bei 0 % Hindernissen) und sinkt mit mehr Hindernissen (4.1 % bei 40 %). Über 4000 Instanzen (Seeds 0–3999) sind es rund 16 % auf offenem Feld, rund 13 % im Standardfall und rund 6 % bei 40 %. Eine plausible, nicht gemessene Erklärung: weniger Routen-Alternativen lassen GBFS weniger Gelegenheit, sich für die falsche Abzweigung zu entscheiden.
 
 | Frage | Ergebnis (Rastergröße 12, Hindernisdichte 15 %, sofern nicht anders angegeben; Mittel über 5 feste Instanzen, Seeds 100000–100004; vollständig deterministisch, kein Ketten-Mittel nötig) |
 |---|---|
 | Standardfall | Optimalitätslücke **16.52 %**, Effizienzverhältnis **4.99x** (24 gegen 121 Expansionen) |
-| **Hindernisdichte-Sweep (0/10/20/30/40 %)** | ⚠️ Lücke **22.1/11.3/12.2/9.9/4.1 %** - SINKT mit mehr Hindernissen, nicht umgekehrt |
+| **Hindernisdichte-Sweep (0/10/20/30/40 %)** | ⚠️ Lücke **22.1/11.3/12.2/9.9/4.1 %** - im Mittel fallend mit mehr Hindernissen, nicht steigend (bei 5 Instanzen schwanken einzelne Stufen) |
 | **Effizienzverhältnis über denselben Sweep** | ⚠️ **6.26/5.58/4.55/3.21/1.92x** - sinkt ebenfalls |
 | **Rastergrößen-Sweep (6/10/14/18/22)** | ✅ Effizienzverhältnis wächst klar: **2.8/4.1/6.0/7.7/8.5x** |
 | **Expandiert GBFS wirklich IMMER weniger Knoten?** | ✅ In über 400 Zufallsinstanzen + der handgebauten Falle: KEIN einziger Gegenbeispiel |
@@ -40,12 +41,12 @@ Regler: Instanz (Raster / handgebaute Heuristik-Falle), Rastergröße (5–25), 
 ## Modell und Verfahren
 
 - **Instanz** (`gbfs_scenario.py`): ein gestörtes Raster (Lagerhaus-/Straßennetz), Start unten links, Ziel oben rechts, Vierer-Nachbarschaft, Kantengewicht = echter euklidischer Abstand der (leicht verschobenen) Zellmittelpunkte - das hält die Heuristik AUTOMATISCH zulässig (Dreiecksungleichung), unabhängig von Hindernissen. Start/Ziel bleiben immer verbunden (bei Bedarf werden einzelne Wände geöffnet, wie bei `dijkstra-demo`s Labyrinth). Zusätzlich eine handgebaute 8-Knoten-Falle (`trap_instance`).
-- **Suchkern** (`gbfs_algorithm.py`): EIN gemeinsamer `_search(graph, start, goal, priority_fn, relax)`, daraus `greedy_best_first` (Priorität h(n), `relax=False` - ein Knoten behält für immer seinen ERSTEN gefundenen Elternknoten, echtes "kein Backtracking") und `uniform_cost_search` (Priorität g(n), `relax=True` - klassische Dijkstra-Relaxation, nötig für Optimalität).
+- **Suchkern** (`gbfs_algorithm.py`): EIN gemeinsamer `_search(graph, start, goal, priority_fn, relax)`, daraus `greedy_best_first` (Priorität h(n), `relax=False` - ein Knoten behält für immer seinen ERSTEN gefundenen Elternknoten, keine Wiedereröffnung) und `uniform_cost_search` (Priorität g(n), `relax=True` - klassische Dijkstra-Relaxation, nötig für Optimalität).
 - **Auswertung** (`gbfs_evaluation.py`): Optimalitätslücke, Effizienzverhältnis, Sweeps, die "expandiert GBFS immer weniger?"-Prüfung.
 
 ## Was nicht funktioniert hat / Grenzen
 
-- **Vorab-Vermutung "mehr Hindernisse = größere Optimalitätslücke" - WIDERLEGT.** Gemessen ist es umgekehrt: die Lücke ist am größten auf offenem Feld (22.1 % im Mittel), wo es die meisten gleichwertig aussehenden Routen gibt, in denen sich GBFS verlaufen kann - und sinkt mit mehr Hindernissen (4.1 % bei 40 %), die die Zahl echter Alternativrouten reduzieren. Eine plausible, aber NICHT vorab angenommene Erklärung.
+- **Vorab-Vermutung "mehr Hindernisse = größere Optimalitätslücke" - WIDERLEGT.** Gemessen ist es umgekehrt: die Lücke ist am größten auf offenem Feld (22.1 % im Mittel über 5 Instanzen, rund 16 % über 4000) und sinkt im Mittel mit mehr Hindernissen (4.1 % bei 40 %, über 4000 Instanzen rund 6 %). Vermutlich, weil es auf offenem Feld die meisten gleichwertig aussehenden Routen gibt und Hindernisse die Zahl echter Alternativrouten verringern - diese Erklärung ist nicht gemessen.
 - **"GBFS expandiert immer weniger Knoten als UCS" ist gemessen, nicht bewiesen.** In über 400 Zufallsinstanzen (Rastergrößen 12-20, Hindernisdichte 20-40 %) sowie der handgebauten Falle: kein einziger Gegenbeweis - aber ein Graph mit genug ineinander verschachtelten Sackgassen könnte das theoretisch umkehren. Offen benannt, nicht verschwiegen.
 - **Keine Optimalitätsgarantie**: GBFS kann - selbst mit einer zulässigen Heuristik - einen beliebig schlechteren Pfad finden als den kürzesten. Die zentrale, absichtlich gezeigte Schwäche dieses Stücks, die das nächste Stück (A\*) beheben wird.
 - **Kein Speicherlimit modelliert**: die Warteschlange wächst unbegrenzt - auf echten, riesigen Graphen ein echtes Problem (Beam Search fixt das mit fester Breite).

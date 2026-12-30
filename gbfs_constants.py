@@ -20,7 +20,7 @@ OBSTACLE_SWEEP = (0, 10, 20, 30, 40)
 #   Mittel ~5x so viele Knoten wie GBFS, 121 gegen 24).
 # HINDERNISDICHTE-SWEEP (0/10/20/30/40 %) - GEGEN DIE VORAB-VERMUTUNG: die Lücke sinkt mit MEHR Hindernissen
 #   (22.1/11.3/12.2/9.9/4.1 %), nicht umgekehrt - genauso das Effizienzverhältnis (6.26/5.58/4.55/3.21/1.92x).
-#   Plausible Erklärung (nicht nur behauptet): mehr Hindernisse bedeuten WENIGER alternative Routen - weniger
+#   Plausible, nicht gemessene Erklärung: mehr Hindernisse bedeuten WENIGER alternative Routen - weniger
 #   Gelegenheit für GBFS, sich für die falsche Abzweigung zu entscheiden, weil es oft gar keine echte Wahl mehr
 #   gibt. Bei 0 % Hindernissen (offenes Feld, viele gleichwertige Diagonal-Routen) hat GBFS am meisten Spielraum,
 #   sich zu verlaufen.
@@ -44,9 +44,9 @@ PRESETS = {
     "Großes Raster (Effizienzvorteil)": {"network": "grid", "side": 22, "obstacle_pct": 15, "seed": 35},
 }
 PRESET_HELP = {
-    "Standardfall (Voreinstellung)": "Rastergröße 12, Hindernisdichte 15 %: GBFS findet im Mittel einen um 16.52 % längeren Pfad als der optimale UCS-Pfad, expandiert dafür aber nur ein Fünftel so viele Knoten (Effizienzverhältnis 4.99x).",
-    "Offenes Feld (größte Lücke im Mittel)": "Keine Hindernisse - überraschend die im Mittel GRÖSSTE Optimalitätslücke (22.1 % gegen 16.5 % beim Standardfall): auf offenem Feld gibt es am meisten gleichwertig aussehende Routen, in denen sich GBFS verlaufen kann.",
-    "Viele Hindernisse (kleinere Lücke im Mittel)": "Hindernisdichte 40 % - gegen die Vorab-Vermutung im Mittel die KLEINERE Lücke (4.1 % statt 22.1 % bei 0 % Hindernissen): weniger Routen-Alternativen lassen GBFS weniger Gelegenheit, sich für die falsche zu entscheiden.",
+    "Standardfall (Voreinstellung)": "Rastergröße 12, Hindernisdichte 15 %: GBFS findet im Mittel über 5 feste Instanzen einen um 16.52 % längeren Pfad als der optimale UCS-Pfad, expandiert dafür aber nur ein Fünftel so viele Knoten (Effizienzverhältnis 4.99x). Die gezeigte Instanz kann abweichen.",
+    "Offenes Feld (größte Lücke im Mittel)": "Keine Hindernisse - überraschend die im Mittel GRÖSSTE Optimalitätslücke (22.1 % gegen 16.5 % beim Standardfall, je über 5 feste Instanzen), vermutlich weil es auf offenem Feld am meisten gleichwertig aussehende Routen gibt. Die gezeigte Instanz kann abweichen (hier rund 12 %).",
+    "Viele Hindernisse (kleinere Lücke im Mittel)": "Hindernisdichte 40 % - gegen die Vorab-Vermutung im Mittel die KLEINERE Lücke (4.1 % statt 22.1 % bei 0 % Hindernissen, je über 5 feste Instanzen), vermutlich weil weniger Routen-Alternativen GBFS weniger Gelegenheit lassen, sich für die falsche zu entscheiden.",
     "Handgebaute Heuristik-Falle": "Ein von Hand gebauter 8-Knoten-Graph: GBFS verpflichtet sich auf einen köderhaft nah am Ziel liegenden Knoten und läuft einen 7.47 % längeren Korridor, statt den kürzeren Umweg mit größerem h(n) zu nehmen - ein konkretes Gegenbeispiel.",
     "Großes Raster (Effizienzvorteil)": "Rastergröße 22 (418 statt 126 Knoten, Instanz-Seed 35): das Effizienzverhältnis wächst von 5.48x auf 9.72x (im Mittel über die 5 festen Instanzen: von 4.99x auf 8.5x) - GBFS' Vorsprung wird auf größeren Instanzen noch größer.",
 }

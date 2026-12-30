@@ -55,7 +55,7 @@ Teillösungen werden Schritt für Schritt aufgebaut, informiert durch eine Heuri
 
 **Greedy Best-First Search (GBFS)** expandiert in jedem Schritt den einen Knoten, der laut geradliniger
 Entfernung zum Ziel **h(n)** am vielversprechendsten aussieht - der bislang aufgelaufene Pfadwert **g(n)** fließt
-NICHT in die Wahl ein, und ein einmal expandierter Knoten wird nie wieder aufgegriffen (kein Backtracking). Das
+NICHT in die Wahl ein, und ein einmal expandierter Knoten wird nie wieder aufgegriffen (keine Wiedereröffnung). Das
 macht GBFS sehr schnell - aber NICHT optimal, selbst mit einer zulässigen Heuristik. Wie groß ist der
 Qualitätsverlust gegenüber dem Effizienzgewinn wirklich? Und wächst er mit der Hindernisdichte, wie man zunächst
 vermuten würde?
@@ -73,7 +73,7 @@ with st.expander("So funktioniert Greedy Best-First Search", expanded=True):
 1. Eine Prioritätswarteschlange, sortiert AUSSCHLIESSLICH nach h(n) - dem geradlinigen Abstand zum Ziel.
 2. Der Knoten mit dem kleinsten h(n) wird als Nächstes expandiert (seine Nachbarn kommen in die Warteschlange).
 3. Ein einmal expandierter Knoten wird NIE wieder aufgegriffen, selbst wenn später ein billigerer Weg zu ihm
-   gefunden würde - kein Backtracking, Standard-Lehrbuchverhalten.
+   gefunden würde - keine Wiedereröffnung, Standard-Lehrbuchverhalten.
 4. **Vergleichsgröße: Uniform-Cost-Search** (Dijkstra) - derselbe Suchkern, aber Priorität = g(n) statt h(n) -
    findet garantiert den kürzesten Pfad, meist aber deutlich langsamer (mehr Knoten-Expansionen).
         """
@@ -181,7 +181,7 @@ st.markdown(
     """
 | Annahme | Was passiert, wenn sie verletzt ist | Wer setzt an |
 |---|---|---|
-| **Mehr Hindernisse bedeuten mehr Heuristik-Fallen** | Gemessen GENAU UMGEKEHRT: die Optimalitätslücke sinkt im Mittel mit mehr Hindernissen (22.1 % bei 0 % Hindernissen, 4.1 % bei 40 %) - weniger Routen-Alternativen lassen GBFS weniger Gelegenheit, sich zu verlaufen. | (kein Nachfolger nötig - eine echte, gemessene Eigenschaft, keine Lücke) |
+| **Mehr Hindernisse bedeuten mehr Heuristik-Fallen** | Gemessen GENAU UMGEKEHRT: die Optimalitätslücke sinkt im Mittel mit mehr Hindernissen (22.1 % bei 0 % Hindernissen, 4.1 % bei 40 %, je über 5 feste Instanzen; über 4000 Instanzen rund 16 % und 6 %). Vermutlich lassen weniger Routen-Alternativen GBFS weniger Gelegenheit, sich zu verlaufen. | (kein Nachfolger nötig - eine echte, gemessene Eigenschaft, keine Lücke) |
 | **GBFS expandiert immer weniger Knoten als UCS** | In über 400 getesteten Instanzen NIE widerlegt - aber nicht bewiesen, nur gemessen. Ein Graph mit genug Sackgassen könnte es theoretisch umkehren. | (kein Nachfolger nötig - offene, ehrlich benannte Grenze der Messung) |
 | **Keine Optimalitätsgarantie** | GBFS kann einen beliebig schlechteren Pfad finden als den kürzesten - die zentrale, absichtlich gezeigte Schwäche dieses Stücks. | **A\\*** (Priorität g(n)+h(n), Optimalitätsgarantie) |
 | **Kein Speicherlimit modelliert** | Die Warteschlange wächst unbegrenzt - auf echten, riesigen Graphen ein echtes Problem. | **Beam Search** (feste Breite) |

@@ -1,6 +1,6 @@
 """Gemeinsamer Suchkern für Greedy Best-First Search UND die Uniform-Cost-Search-Referenz - EIN
-`_search(graph, start, goal, priority_fn)` mit Prioritätswarteschlange und `visited`-Menge (kein Backtracking,
-keine Wiedereröffnung eines bereits expandierten Knotens - Standard-Lehrbuchverhalten). `greedy_best_first`
+`_search(graph, start, goal, priority_fn)` mit Prioritätswarteschlange und `visited`-Menge (keine
+Wiedereröffnung eines bereits expandierten Knotens - Standard-Lehrbuchverhalten). `greedy_best_first`
 verwendet `priority = h(n)` (ignoriert den bisher aufgelaufenen Pfadwert vollständig), `uniform_cost_search`
 verwendet `priority = g(n)` (Dijkstra auf diesem Graphen) als exakte Referenz. Legt die Grundlage für das
 spätere A*-Stück (`priority = g(n) + h(n)`), ohne hier schon mehr zu bauen als nötig.
@@ -35,7 +35,7 @@ def _search(graph, start, goal, priority_fn, relax=True):
     `relax`: ob ein noch nicht expandierter, aber schon entdeckter Knoten einen GÜNSTIGEREN Elternknoten
     bekommt, sobald ein billigerer Weg zu ihm gefunden wird (klassische Dijkstra-Relaxation - für
     Uniform-Cost-Search nötig, damit es tatsächlich optimal bleibt). Bei `relax=False` behält ein Knoten für
-    immer den ERSTEN gefundenen Elternknoten (echtes "kein Backtracking" - der Kern der GBFS-Schwäche: eine
+    immer den ERSTEN gefundenen Elternknoten (keine Wiedereröffnung - der Kern der GBFS-Schwäche: eine
     Relaxation hier würde den gemessenen Qualitätsverlust künstlich kleinrechnen, da GBFS dann doch beiläufig
     von g(n) profitieren würde, obwohl es g(n) laut Definition komplett ignoriert)."""
     counter = 0

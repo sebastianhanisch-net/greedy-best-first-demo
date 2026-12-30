@@ -81,6 +81,32 @@ def test_gbfs_never_expands_more_nodes_than_ucs_on_the_sweep_instances():
         assert worse == 0, f"obstacle_pct={obstacle_pct}: {worse}/{total} Instanzen mit mehr GBFS-Expansionen"
 
 
+def test_gbfs_never_expands_more_nodes_than_ucs_on_over_400_random_instances():
+    """README und App: "in über 400 Instanzen" (Rastergrößen 12-20, Hindernisdichte 20-40 %)."""
+    total = 0
+    for side in (12, 14, 16, 18, 20):
+        for obstacle_pct in (20, 30, 40):
+            worse, n = ev.worse_expansion_share(ev.Settings(side=side, obstacle_pct=obstacle_pct), seeds=range(28))
+            assert worse == 0, f"side={side}, obstacle_pct={obstacle_pct}: {worse}/{n}"
+            total += n
+    assert total > 400
+
+
+@pytest.mark.parametrize("obstacle_pct,expected_gap", [(0, 16.2), (15, 12.6), (40, 6.0)])
+def test_gap_means_over_4000_instances(obstacle_pct, expected_gap):
+    """README und App: rund 16 % / 13 % / 6 % über 4000 Instanzen (Seeds 0-3999) statt der 5 festen Sweep-Instanzen."""
+    near(ev.run_config(ev.Settings(obstacle_pct=obstacle_pct), seeds=range(4000))["gap"], expected_gap, 0.4)
+
+
+def test_numbers_of_the_instances_shown_by_the_presets():
+    """Hilfetexte: 126 und 418 Knoten, Effizienzverhältnis 5.48x und 9.72x, offenes Feld auf der gezeigten Instanz rund 12 %."""
+    small, large = ev.analyse(ev.Settings(side=12)), ev.analyse(ev.Settings(side=22))
+    assert (small.inst.graph.n, large.inst.graph.n) == (126, 418)
+    near(small.expansion_ratio, 5.48, 0.01)
+    near(large.expansion_ratio, 9.72, 0.01)
+    near(ev.analyse(ev.Settings(obstacle_pct=0)).gap, 12.0, 0.5)
+
+
 # --- Handgebaute Heuristik-Falle ----------------------------------------------------------------------------------------------------------------
 
 
